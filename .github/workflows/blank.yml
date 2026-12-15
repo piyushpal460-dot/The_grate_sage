@@ -1,6 +1,5 @@
 name: Build APK
 on:
-  push:
   workflow_dispatch:
 jobs:
   build:
@@ -12,9 +11,15 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug
+        with:
+          gradle-version: 8.7
+      - name: Unzip and build
+        run: |
+          unzip -o ./*.zip -d project
+          cd "$(dirname "$(find project -name 'settings.gradle*' | head -1)")"
+          gradle assembleDebug
+          echo "DIR=$PWD" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.DIR }}/app/build/outputs/apk/debug/*.apk
