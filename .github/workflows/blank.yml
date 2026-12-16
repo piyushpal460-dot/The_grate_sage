@@ -17,6 +17,11 @@ jobs:
         run: |
           unzip -o ./*.zip -d project
           cd "$(dirname "$(find project -name 'settings.gradle*' | head -1)")"
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p app/src/main/res/mipmap-$d
+            cp "$GITHUB_WORKSPACE/ic_launcher.png" app/src/main/res/mipmap-$d/ic_launcher.png
+          done
+          grep -q 'android:icon' app/src/main/AndroidManifest.xml || sed -i '0,/<application/s//<application android:icon="@mipmap\/ic_launcher"/' app/src/main/AndroidManifest.xml
           gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
           echo "DIR=$PWD" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
